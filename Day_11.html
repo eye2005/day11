@@ -1,0 +1,458 @@
+<!-- Save as birthday.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🎀 Happy Birthday My Prince Charming 🎀</title>
+<style>
+  :root{
+    --bg:#FFE6F2;
+    --text:#5A3E36;
+    --btn-bg:#FF9EC4;
+    --btn-fg:#fff;
+    --accent:#FFB3DA;
+  }
+  html,body{height:100%;margin:0;font-family:"Comic Sans MS", "Trebuchet MS", sans-serif;background:var(--bg);color:var(--text);}
+  .app{
+    position:relative;
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+  }
+  header{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:18px;
+    font-size:32px;
+    font-weight:700;
+    text-align:center;
+    pointer-events:none;
+    z-index:30;
+  }
+
+  /* central area */
+  .stage{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:1100px;
+    max-width:94%;
+    height:640px;
+    max-height:84%;
+    background:transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:40px;
+    z-index:10;
+  }
+
+  .photo{
+    width:330px;
+    height:300px;
+    border-radius:16px;
+    object-fit:cover;
+    box-shadow:0 8px 24px rgba(0,0,0,0.12);
+    transition: transform 600ms ease;
+  }
+  
+	  /* Default faded look */
+	.photo {
+	  opacity: 0.45;
+	  transition: opacity 0.4s ease, transform 0.4s ease;
+	}
+
+	/* Spotlight active */
+	.spotlight {
+	  opacity: 1;
+	  transform: scale(1.07);
+	  filter: drop-shadow(0 0 18px rgba(255, 170, 220, 0.65));
+	}
+
+
+  .center-col{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+
+  .msg-box{
+    width:760px;
+    max-width:86vw;
+    min-height:72px;
+    background:rgba(255,255,255,0.6);
+    border-radius:10px;
+    padding:14px 18px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    font-size:22px;
+    text-align:left;
+    color:var(--text);
+  }
+
+  .controls{display:flex;gap:12px;align-items:center;}
+  .btn{
+    padding:12px 18px;
+    border-radius:12px;
+    font-weight:700;
+    border:0;
+    cursor:pointer;
+    font-size:18px;
+  }
+  .btn.next{background:var(--btn-bg);color:var(--btn-fg);}
+  .btn.surprise{background:var(--accent);color:#000;}
+  .btn.gift{background:#FFC4E0;color:#000;}
+  .btn.exit{background:#FF7A9E;color:#fff;}
+
+  /* glitter border (top/bottom/left/right small stars appear) */
+  .star{
+    position:fixed;
+    font-size:10px;
+    z-index:40;
+    pointer-events:none;
+    opacity:0.95;
+    transform:translate(-50%,-50%) rotate(0deg);
+    animation: twinkle 1.2s linear forwards;
+  }
+  @keyframes twinkle{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(0.4) rotate(0deg);}
+    50%{opacity:1; transform:translate(-50%,-50%) scale(1.05) rotate(20deg);}
+    100%{opacity:0; transform:translate(-50%,-50%) scale(0.8) rotate(-10deg);}
+  }
+
+  /* floating heart elements */
+  .heart{
+    position:fixed;
+    font-size:24px;
+    pointer-events:none;
+    will-change:transform,opacity;
+    z-index:20;
+    text-shadow:0 6px 18px rgba(0,0,0,0.12);
+  }
+
+  /* surprise hearts modal-ish */
+  .modal{
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%) scale(0.98);
+    width:520px;
+    max-width:92%;
+    background:#FFF0F8;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 18px 60px rgba(0,0,0,0.18);
+    z-index:60;
+    display:none;
+  }
+  .modal.show{display:block;}
+
+  .modal h3{margin:6px 0 10px;font-size:20px;color:#D12C86;text-align:center;}
+  .modal p{font-size:16px;text-align:center;color:#6d3b57;min-height:48px;}
+
+  /* small responsive handling */
+  @media (max-width:880px){
+    .stage{flex-direction:column; gap:18px; padding:10px;}
+    .photo{width:260px;height:240px;}
+    .msg-box{width:92%;}
+  }
+
+  /* goodbye screen */
+  .goodbye{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#fff;
+    z-index:200; font-size:28px; font-weight:700; color:var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header>🎀 Happy Birthday My Prince Charming 🎀</header>
+
+  <div class="stage" id="stage">
+    <img id="bubu" class="photo" src="https://i.postimg.cc/Dw2R8Hcv/bubu.jpg" alt="Bubu image">
+    <div class="center-col">
+      <div class="msg-box" id="msgBox"></div>
+      <div class="controls">
+        <button class="btn next" id="nextBtn">Next ➜</button>
+        <button class="btn surprise" id="surpriseBtn">Surprise Mode 🎉</button>
+        <button class="btn gift" id="giftBtn">Open Gift 🎁</button>
+        <button class="btn exit" id="exitBtn">Exit ✖</button>
+      </div>
+    </div>
+    <img id="dudu" class="photo" src="https://i.postimg.cc/QdxnX5XC/dudu.jpg" alt="Dudu image">
+  </div>
+
+  <!-- Gift modal -->
+  <div class="modal" id="giftModal" role="dialog" aria-modal="true">
+    <h3>Surprise Gift 🎁</h3>
+    <p id="giftText"></p>
+    <div style="text-align:center;margin-top:10px;">
+      <button class="btn gift" id="closeGift">Aww Thank You 💕</button>
+    </div>
+  </div>
+
+  <!-- goodbye fallback -->
+  <div class="goodbye" id="goodbye">
+    Thank you for the love ❤️
+  </div>
+
+</div>
+
+<script>
+/* ---------- Data & config ---------- */
+const messages = [
+	"Bubu: Dudu… thank you for being in my life.",
+	"Dudu: Arre why so emotional? 😭💗",
+	"Bubu: Because I got the best person in the world.",
+	"Dudu: And I got the cutest, kindest Bubu.",
+	"Bubu: Promise me we’ll be together every birthday?",
+	"Dudu: Forever & ever. ❤️🎂",
+	"Bubu: Dudu, look here for a second.",
+	"Dudu: Hmm?",
+	"Bubu: mwah! 😘",
+	"Dudu: AYEYYY what was that?? 😳",
+	"Bubu: Birthday Gift.",
+	"Dudu: Do it again 😏💋",
+	"Bubu: Hatt, Badmash 😚",
+];
+
+const app = document.getElementById('app');
+const msgBox = document.getElementById('msgBox');
+const nextBtn = document.getElementById('nextBtn');
+const surpriseBtn = document.getElementById('surpriseBtn');
+const giftBtn = document.getElementById('giftBtn');
+const giftModal = document.getElementById('giftModal');
+const giftText = document.getElementById('giftText');
+const closeGift = document.getElementById('closeGift');
+const exitBtn = document.getElementById('exitBtn');
+const bubuImg = document.getElementById('bubu');
+const duduImg = document.getElementById('dudu');
+
+let idx = 0;
+let typingTimeout = null;
+let heartInterval = null;
+
+/* ---------- typing reveal ---------- */
+function revealText(text, node, speed=30){
+  node.textContent = '';
+  let i = 0;
+  if (typingTimeout) { clearInterval(typingTimeout); typingTimeout = null; }
+  typingTimeout = setInterval(()=>{
+    i++;
+    node.textContent = text.slice(0,i);
+    if (i >= text.length){ clearInterval(typingTimeout); typingTimeout=null; }
+  }, speed);
+}
+
+function applySpotlight(text) {
+  // Remove spotlight from both first
+  bubuImg.classList.remove("spotlight");
+  duduImg.classList.remove("spotlight");
+
+  if (text.startsWith("Bubu:")) {
+    bubuImg.classList.add("spotlight");
+  } else if (text.startsWith("Dudu:")) {
+    duduImg.classList.add("spotlight");
+  }
+}
+
+/* ---------- Next message logic ---------- */
+function nextMessage(){
+  if (idx < messages.length){
+    const txt = messages[idx];
+	applySpotlight(txt);
+    revealText(txt, msgBox, 30);
+    // trigger hug for cuddle/hug words
+    const lower = txt.toLowerCase();
+    if (lower.includes('cuddle') || lower.includes('cuddles') || lower.includes('hug')){
+      startHug();
+    } else {
+      stopHug();
+    }
+    idx++;
+  } else {
+    revealText("That's all the birthday love, my jaan! 🎂💞", msgBox, 30);
+    stopHug();
+  }
+}
+nextBtn.addEventListener('click', nextMessage);
+
+/* ---------- Hug animation ---------- */
+let hugging = false;
+function startHug(){
+  if (hugging) return;
+  hugging = true;
+  // move images together
+  bubuImg.style.transition = 'transform 600ms ease';
+  duduImg.style.transition = 'transform 600ms ease';
+  bubuImg.style.transform = 'translateX(80px)';
+  duduImg.style.transform = 'translateX(-80px)';
+}
+function stopHug(){
+  if (!hugging) return;
+  hugging = false;
+  bubuImg.style.transform = 'translateX(0)';
+  duduImg.style.transform = 'translateX(0)';
+}
+
+/* ---------- Floating hearts animation (continuous) ---------- */
+const HEART_COLORS = ["#FF8FB1", "#FFB3C6", "#FF6F91", "#FF5C8A", "#FF92A6"];
+function spawnHeart(x, y, size=24, emoji='❤', color=null, vy=-1.8, vx=0){
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.style.left = (x) + 'px';
+  h.style.top = (y) + 'px';
+  h.style.fontSize = (size) + 'px';
+  h.style.opacity = '1';
+  h.textContent = emoji;
+  if (color) h.style.color = color;
+  document.body.appendChild(h);
+
+  let lifetime = 0;
+  const anim = setInterval(()=>{
+    lifetime += 16;
+    // move
+    const curTop = parseFloat(h.style.top);
+    const curLeft = parseFloat(h.style.left);
+    h.style.top = (curTop + vy) + 'px';
+    h.style.left = (curLeft + vx) + 'px';
+    // fade slowly
+    h.style.opacity = String(1 - lifetime/3500);
+    if (lifetime > 3500){
+      clearInterval(anim);
+      h.remove();
+    }
+  }, 16);
+  return h;
+}
+
+/* spawn occasional hearts from bottom */
+function startAmbientHearts(){
+  if (heartInterval) return;
+  heartInterval = setInterval(()=>{
+    if (Math.random() < 0.4){
+      const x = window.innerWidth * Math.random();
+      const y = window.innerHeight + 30;
+      const size = 16 + Math.random()*34;
+      const color = HEART_COLORS[Math.floor(Math.random()*HEART_COLORS.length)];
+      const vx = (Math.random()-0.5)*2;
+      const vy = -1 - Math.random()*2.2;
+      spawnHeart(x,y,size,'❤',color,vy,vx);
+    }
+  }, 350);
+}
+function stopAmbientHearts(){
+  if (heartInterval){ clearInterval(heartInterval); heartInterval=null; }
+}
+
+/* ---------- Glitter border stars ---------- */
+function spawnBorderStar(){
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.textContent = '✦';
+  const edge = ['top','bottom','left','right'][Math.floor(Math.random()*4)];
+  let x,y;
+  if (edge==='top'){ x = Math.random()*window.innerWidth; y = 5; }
+  else if (edge==='bottom'){ x = Math.random()*window.innerWidth; y = window.innerHeight-5; }
+  else if (edge==='left'){ x = 5; y = Math.random()*window.innerHeight; }
+  else { x = window.innerWidth-5; y = Math.random()*window.innerHeight; }
+  star.style.left = x+'px';
+  star.style.top = y+'px';
+  star.style.fontSize = (6 + Math.random()*14)+'px';
+  star.style.color = ['#FFFFFF', '#F8E8FF', '#FFD6F5', '#FFE0FA'][Math.floor(Math.random()*4)];
+  document.body.appendChild(star);
+  setTimeout(()=> star.remove(), 1200);
+}
+setInterval(()=>{ if (Math.random() < 0.22) spawnBorderStar(); }, 150);
+
+/* ---------- Surprise Mode (burst of hearts) ---------- */
+let surpriseTimeout = null;
+function startSurprise(){
+  // create many hearts at random positions (center area)
+  const created = [];
+  for (let i=0;i<70;i++){
+    const x = 100 + Math.random()*(window.innerWidth-200);
+    const y = 100 + Math.random()*(window.innerHeight-200);
+    const size = 20 + Math.random()*40;
+    const color = ['#FF1493','#FF69B4','#FFB6C1'][Math.floor(Math.random()*3)];
+    const vx = (Math.random()-0.5)*2;
+    const vy = (Math.random()-0.5)*2;
+    const el = spawnHeart(x,y,size,'💗',color,vy,vx);
+    created.push(el);
+  }
+  // remove after 3s (they auto-fade); also clear ambient a bit
+  if (surpriseTimeout) clearTimeout(surpriseTimeout);
+  surpriseTimeout = setTimeout(()=>{ created.forEach(e=>e.remove()); }, 3200);
+}
+surpriseBtn.addEventListener('click', startSurprise);
+
+/* ---------- Gift modal with typed reveal ---------- */
+giftBtn.addEventListener('click', () => {
+  giftModal.classList.add('show');
+  giftText.textContent = '';
+  const surpriseText = "My Jaan… here is your real birthday gift…\nMy heart that belongs to you forever 💖";
+  // typed reveal (line breaks)
+  let i=0;
+  const full = surpriseText;
+  const timer = setInterval(()=>{
+    i++;
+    giftText.textContent = full.slice(0,i);
+    if (i >= full.length){ clearInterval(timer); }
+  }, 35);
+});
+closeGift.addEventListener('click', () => { giftModal.classList.remove('show'); });
+
+/* ---------- Exit button ---------- */
+exitBtn.addEventListener('click', () => {
+  // Try to close window if allowed, otherwise show goodbye overlay
+  if (window.close) {
+    try { window.close(); }
+    catch(e) { showGoodbye(); }
+  } else {
+    showGoodbye();
+  }
+});
+function showGoodbye(){
+  document.getElementById('goodbye').style.display = 'flex';
+  // hide main content to avoid accidental interactions
+  document.getElementById('stage').style.display = 'none';
+  // stop ambient hearts
+  stopAmbientHearts();
+}
+
+/* ---------- Ambient hearts start ---------- */
+startAmbientHearts();
+
+/* ---------- Auto-first message ---------- */
+revealText("Heyyy baby, I have a surprise for you 💗, Click next...", msgBox, 30);
+
+/* ---------- Optional: request full-screen on first click (user gesture) ---------- */
+document.addEventListener('click', function requestFS(e){
+  document.removeEventListener('click', requestFS);
+  if (document.documentElement.requestFullscreen){
+    // try fullscreen, but don't force if blocked
+    try{ document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){}
+  }
+});
+
+/* ---------- Accessibility: keyboard shortcuts ---------- */
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'ArrowRight') nextMessage();
+  if (e.key.toLowerCase() === 's') startSurprise();
+  if (e.key.toLowerCase() === 'g') giftModal.classList.add('show');
+});
+
+/* ---------- Helpful: replace placeholder images note ---------- */
+/* IMPORTANT:
+   Replace "img/bubu.jpg" and "img/dudu.jpg" with your images.
+   - For local: put the images in the same folder as this HTML (img/ subfolder) and name them accordingly.
+   - Or use absolute URLs (https://...).
+*/
+
+</script>
+</body>
+</html>
